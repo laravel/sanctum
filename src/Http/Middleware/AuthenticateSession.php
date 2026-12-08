@@ -108,6 +108,11 @@ class AuthenticateSession
      */
     protected function validatePasswordHash(SessionGuard $guard, ?string $passwordHash, string $storedValue): bool
     {
+        // Accept hashes signed with the current or a previous application key...
+        if (method_exists($guard, 'passwordHashMatches')) {
+            return $guard->passwordHashMatches($passwordHash, $storedValue);
+        }
+
         // Try new HMAC format first (Laravel 12.45.0+)...
         if (method_exists($guard, 'hashPasswordForCookie')) {
             if (hash_equals($guard->hashPasswordForCookie($passwordHash), $storedValue)) {
