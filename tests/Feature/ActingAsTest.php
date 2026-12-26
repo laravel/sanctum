@@ -148,4 +148,19 @@ class ActingAsTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('bar');
     }
+
+    public function testActingAsTokenCantReflectsTheGivenAbilities()
+    {
+        $user = new User;
+        $user->id = 1;
+
+        Sanctum::actingAs($user, ['posts:read']);
+
+        $this->assertFalse($user->currentAccessToken()->cant('posts:read'));
+        $this->assertTrue($user->currentAccessToken()->cant('posts:write'));
+
+        Sanctum::actingAs($user, ['*']);
+
+        $this->assertFalse($user->currentAccessToken()->cant('posts:write'));
+    }
 }
