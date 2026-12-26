@@ -79,6 +79,8 @@ class Sanctum
             }
         }
 
+        $token->shouldReceive('cant')->andReturnUsing(fn ($ability) => ! $token->can($ability));
+
         $user->withAccessToken($token);
 
         if (isset($user->wasRecentlyCreated) && $user->wasRecentlyCreated) {
